@@ -1,48 +1,47 @@
-package com.mj.employee.example.model.command;
+package com.mj.employee.example.model.dto.command;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mj.core.springboot.command.Command;
+import com.mj.employee.example.model.dto.response.AddEmployeeResponse;
 import com.mj.employee.example.model.schema.EmployeeSchema;
-import lombok.NoArgsConstructor;
-
+import com.mj.microservice.core.command.Command;
 import java.time.LocalDateTime;
 
-@NoArgsConstructor
-//@AllArgsConstructor
-public class AddEmployeeCommand extends EmployeeSchema implements Command {
+public final class AddEmployeeCommand extends EmployeeSchema implements Command<AddEmployeeResponse> {
 
-    @JsonIgnore
+    public AddEmployeeCommand() {}
+
     @Override
+    @JsonIgnore
     public String getId() {
         return super.getId();
     }
 
-    @JsonIgnore
     @Override
+    @JsonIgnore
     public String getCreatedBy() {
         return super.getCreatedBy();
     }
 
-    @JsonIgnore
     @Override
+    @JsonIgnore
     public LocalDateTime getCreationDate() {
         return super.getCreationDate();
     }
 
-    @JsonIgnore
     @Override
+    @JsonIgnore
     public String getLastUpdatedBy() {
         return super.getLastUpdatedBy();
     }
 
-    @JsonIgnore
     @Override
+    @JsonIgnore
     public LocalDateTime getLastUpdatedDate() {
         return super.getLastUpdatedDate();
     }
 
-    @JsonIgnore
     @Override
+    @JsonIgnore
     public boolean isActive() {
         return super.isActive();
     }

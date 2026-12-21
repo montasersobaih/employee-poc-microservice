@@ -1,31 +1,35 @@
 package com.mj.employee.example.service.listener;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mj.core.springboot.service.handler.KafkaStreamListener;
-import com.mj.employee.example.channel.ChannelsNames;
+import java.time.Duration;
+import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.stream.annotation.StreamListener;
-import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.context.annotation.Bean;
+import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
 @Component
-public class EmployeeListener implements KafkaStreamListener<Object> {
+public class EmployeeListener {
 
     private Logger log = LoggerFactory.getLogger(getClass());
 
-    @Override
-    @StreamListener(ChannelsNames.INCOMING_EMPLOYEE_EVENT)
-    public void listener(@Payload Object o) {
-        log.info("Receive new event");
+    @Bean
+    public Consumer<Message<Object>> topicNameEvent(ObjectMapper mapper) {
+        return message -> {
+            // manual ack when ack-mode: manual_immediate
+            var ack = message.getHeaders().get(KafkaHeaders.ACKNOWLEDGMENT, Acknowledgment.class);
 
-        try {
-            log.info("A new data received =====> {}", new ObjectMapper().writeValueAsString(o));
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-        }
-
-//        KafkaPublisher.send(generalChannel, eventFromShared);
+            var object = message.getPayload();
+            try {
+                log.info("Receive new event: {}", mapper.writeValueAsString(object));
+                ack.acknowledge();
+            } catch (Exception e) {
+                log.error("Encountered error: {}", e);
+                ack.nack(Duration.ofSeconds(5).toMillis());
+            }
+        };
     }
 }

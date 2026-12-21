@@ -4,13 +4,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
+import java.util.Objects;
 
-@NoArgsConstructor
-@AllArgsConstructor
 public class Submission {
 
     private String createdBy;
@@ -23,17 +19,19 @@ public class Submission {
 
     private boolean active;
 
+    public Submission() {}
+
+    public Submission(String createdBy, LocalDateTime creationDate) {
+        this.createdBy = createdBy;
+        this.creationDate = creationDate;
+    }
+
     public Submission(Submission submission) {
         this.createdBy = submission.getCreatedBy();
         this.creationDate = submission.getCreationDate();
         this.lastUpdatedBy = submission.getLastUpdatedBy();
         this.lastUpdatedDate = submission.getLastUpdatedDate();
         this.active = submission.isActive();
-    }
-
-    public Submission(String createdBy, LocalDateTime creationDate) {
-        this.createdBy = createdBy;
-        this.creationDate = creationDate;
     }
 
     public String getCreatedBy() {
@@ -78,5 +76,22 @@ public class Submission {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {return true;}
+        if (o == null || getClass() != o.getClass()) {return false;}
+        Submission submission = (Submission) o;
+        return active == submission.active &&
+                Objects.equals(createdBy, submission.createdBy) &&
+                Objects.equals(creationDate, submission.creationDate) &&
+                Objects.equals(lastUpdatedBy, submission.lastUpdatedBy) &&
+                Objects.equals(lastUpdatedDate, submission.lastUpdatedDate);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(createdBy, creationDate, lastUpdatedBy, lastUpdatedDate, active);
     }
 }

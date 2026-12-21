@@ -1,6 +1,6 @@
 package com.mj.employee.example.enumeration;
 
-import com.mj.core.springboot.model.event.EventAction;
+import com.mj.microservice.core.model.event.EventAction;
 
 /**
  * @Project employee-example-ms

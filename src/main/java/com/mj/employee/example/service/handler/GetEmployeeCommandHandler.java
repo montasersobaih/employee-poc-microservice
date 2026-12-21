@@ -1,13 +1,12 @@
 package com.mj.employee.example.service.handler;
 
-import com.mj.core.springboot.command.CommandHandler;
-import com.mj.core.springboot.utils.ConverterUtils;
-import com.mj.employee.example.model.command.GetEmployeeCommand;
-import com.mj.employee.example.model.entity.EmployeeEntity;
-import com.mj.employee.example.model.response.EmployeeResponse;
+import com.mj.employee.example.model.dto.command.GetEmployeeCommand;
+import com.mj.employee.example.model.dto.response.GetEmployeeResponse;
 import com.mj.employee.example.repository.EmployeeRepository;
+import com.mj.microservice.core.command.CommandHandler;
+import com.mj.microservice.core.exception.TechnicalException;
+import com.mj.microservice.core.utils.ConverterUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,7 +16,7 @@ import org.springframework.stereotype.Component;
  */
 
 @Component
-public class GetEmployeeCommandHandler implements CommandHandler<GetEmployeeCommand, Page<EmployeeResponse>> {
+public class GetEmployeeCommandHandler implements CommandHandler<GetEmployeeCommand, GetEmployeeResponse> {
 
     private final EmployeeRepository repository;
 
@@ -27,9 +26,9 @@ public class GetEmployeeCommandHandler implements CommandHandler<GetEmployeeComm
     }
 
     @Override
-    public Page<EmployeeResponse> handle(GetEmployeeCommand command) {
-        Page<EmployeeEntity> page = repository.findAll(command, command.getPageRequest());
-
-        return page.map(entity -> ConverterUtils.convert(entity, EmployeeResponse.class));
+    public GetEmployeeResponse handle(GetEmployeeCommand command) {
+        return repository.findById(command.getId())
+                .map(entity -> ConverterUtils.convert(entity, GetEmployeeResponse.class))
+                .orElseThrow(TechnicalException::new);
     }
 }

@@ -1,24 +1,25 @@
 package com.mj.employee.example.service.handler;
 
-import com.mj.core.springboot.command.CommandHandler;
-import com.mj.core.springboot.model.event.EventHeader;
-import com.mj.core.springboot.service.event.EventSender;
-import com.mj.core.springboot.utils.ConverterUtils;
-import com.mj.core.springboot.utils.ObjectUtil;
 import com.mj.employee.example.enumeration.EmployeeEventAction;
-import com.mj.employee.example.model.command.UpdateEmployeeCommand;
+import com.mj.employee.example.model.dto.command.UpdateEmployeeCommand;
+import com.mj.employee.example.model.dto.response.UpdateEmployeeResponse;
 import com.mj.employee.example.model.entity.EmployeeEntity;
 import com.mj.employee.example.model.event.EmployeeEvent;
-import com.mj.employee.example.model.response.UpdateEmployeeResponse;
 import com.mj.employee.example.repository.EmployeeRepository;
+import com.mj.microservice.core.command.CommandHandler;
+import com.mj.microservice.core.model.event.EventHeader;
+import com.mj.microservice.core.service.event.EventSender;
+import com.mj.microservice.core.utils.ConverterUtils;
+import com.mj.microservice.core.utils.ObjectUtil;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 @Component
 public class UpdateEmployeeCommandHandler implements CommandHandler<UpdateEmployeeCommand, UpdateEmployeeResponse> {
+
+    private final String maintainedBy = getClass().getSimpleName(); // temporary
 
     private final EmployeeRepository repository;
 
@@ -43,13 +44,13 @@ public class UpdateEmployeeCommandHandler implements CommandHandler<UpdateEmploy
             ObjectUtil.copy(command, entity, false);
             entity.setId(empId);
 
-            entity.setLastUpdatedBy(getClass().getSimpleName());
+            entity.setLastUpdatedBy(maintainedBy);
             entity.setLastUpdatedDate(LocalDateTime.now());
 
             eventAction = EmployeeEventAction.UPDATE_EXIST_EMPLOYEE;
         } else {
             entity = ConverterUtils.convert(command, EmployeeEntity.class);
-            entity.setCreatedBy(getClass().getSimpleName());
+            entity.setCreatedBy(maintainedBy);
             entity.setCreationDate(LocalDateTime.now());
 
             eventAction = EmployeeEventAction.ADD_NEW_EMPLOYEE;
@@ -57,13 +58,13 @@ public class UpdateEmployeeCommandHandler implements CommandHandler<UpdateEmploy
 
         Optional<EmployeeEntity> opResult = repository.save(entity);
         String empId = opResult.map(EmployeeEntity::getId).orElse(null);
-//        String profileId = opResult.map(GeneralAggregation::getProfileId).orElse(null);
+        // String profileId = opResult.map(GeneralAggregation::getProfileId).orElse(null);
 
-        if (opEmp.isPresent()) {
-            EventHeader header = new EventHeader("employee-example-ms", eventAction);
-            eventSender.send(new EmployeeEvent(header, opEmp.get()));
+        if (opResult.isPresent()) {
+            EventHeader header = new EventHeader("employee-poc-ms", eventAction);
+            eventSender.send(new EmployeeEvent(header, opResult.get()));
         }
 
-        return new UpdateEmployeeResponse(!opEmp.isPresent(), empId);
+        return new UpdateEmployeeResponse(opEmp.isEmpty(), empId);
     }
 }

@@ -1,11 +1,15 @@
 package com.mj.employee.example.repository;
 
-import com.mj.core.springboot.model.QueryParam;
-import com.mj.core.springboot.utils.ConverterUtils;
-import com.mj.core.springboot.utils.MongoUtil;
-import com.mj.employee.example.exception.GeneralSaveException;
 import com.mj.employee.example.model.entity.EmployeeEntity;
+import com.mj.microservice.core.exception.TechnicalException;
+import com.mj.microservice.core.model.QueryParam;
+import com.mj.microservice.core.utils.ConverterUtils;
+import com.mj.microservice.core.utils.MongoUtil;
 import com.mongodb.client.result.DeleteResult;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,17 +23,12 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
 @Repository
-public class EmployeeMongoRepository implements EmployeeRepository {
-
-    private final MongoOperations mongoOperations;
+final class EmployeeMongoRepository implements EmployeeRepository {
 
     private Logger log = LoggerFactory.getLogger(getClass());
+
+    private final MongoOperations mongoOperations;
 
     @Autowired
     public EmployeeMongoRepository(MongoOperations mongoOperations) {
@@ -40,8 +39,8 @@ public class EmployeeMongoRepository implements EmployeeRepository {
     public Page<EmployeeEntity> findAll(QueryParam param, PageRequest pageRequest) {
         List<EmployeeEntity> employees = new LinkedList<>();
 
-        Query query = prepareQuery(param, true);
-        Pageable pageable = Pageable.unpaged();
+        var query = prepareQuery(param, true);
+        var pageable = Pageable.unpaged();
 
         long totalElements = mongoOperations.count(query, EmployeeEntity.class);
 
@@ -49,7 +48,7 @@ public class EmployeeMongoRepository implements EmployeeRepository {
             int pageNumber = pageRequest.getPageNumber();
             int pageElements = pageRequest.getPageSize();
 
-            Sort sort = Sort.by(Sort.Order.desc("creationDate"));
+            var sort = Sort.by(Sort.Order.desc("creationDate"));
 
             query.with(sort);
             query.skip(pageNumber * pageElements);
@@ -59,10 +58,10 @@ public class EmployeeMongoRepository implements EmployeeRepository {
         }
 
         try {
-            log.info("Getting employees");
+            log.info("Retrieving employees");
             employees = mongoOperations.find(query, EmployeeEntity.class);
-        } catch (Exception ex) {
-            log.error("Error happened during getting employees\t", ex);
+        } catch (RuntimeException ex) {
+            log.error("An unhandled exception has been thrown", ex);
         }
 
         return new PageImpl<>(employees, pageable, totalElements);
@@ -70,19 +69,19 @@ public class EmployeeMongoRepository implements EmployeeRepository {
 
     @Override
     public Optional<EmployeeEntity> find(QueryParam param) {
-        Optional<EmployeeEntity> optional = Optional.empty();
+        var optional = Optional.<EmployeeEntity>empty();
 
         try {
-            log.info("Getting employee");
-            Query query = MongoUtil.createQuery(param, true);
+            log.info("Retrieving employee");
+            var query = MongoUtil.createQuery(param, true);
             if (MongoUtil.isNotEmptyQuery(query)) {
-                EmployeeEntity entity = mongoOperations.findOne(query, EmployeeEntity.class);
+                var entity = mongoOperations.findOne(query, EmployeeEntity.class);
                 if (Objects.nonNull(entity)) {
                     optional = Optional.of(ConverterUtils.convert(entity, EmployeeEntity.class));
                 }
             }
-        } catch (Exception ex) {
-            log.error("Error happened during get general", ex);
+        } catch (RuntimeException ex) {
+            log.error("An unhandled exception has been thrown", ex);
         }
 
         return optional;
@@ -90,14 +89,15 @@ public class EmployeeMongoRepository implements EmployeeRepository {
 
     @Override
     public Optional<EmployeeEntity> findById(String employeeId) {
-        Optional<EmployeeEntity> optional = Optional.empty();
+        var optional = Optional.<EmployeeEntity>empty();
 
         try {
-            log.info("Getting employee by id");
-            Query query = new Query(Criteria.where("id").is(employeeId));
-            optional = Optional.ofNullable(mongoOperations.findOne(query, EmployeeEntity.class));
-        } catch (Exception ex) {
-            log.error("Error happened during getting employee by id", ex);
+            log.info("Retrieving employee by id");
+            var query = new Query(Criteria.where("id").is(employeeId));
+            var employee = mongoOperations.findOne(query, EmployeeEntity.class);
+            optional = Optional.ofNullable(employee);
+        } catch (RuntimeException ex) {
+            log.error("An unhandled exception has been thrown", ex);
         }
 
         return optional;
@@ -105,16 +105,16 @@ public class EmployeeMongoRepository implements EmployeeRepository {
 
     @Override
     public Optional<EmployeeEntity> save(EmployeeEntity entity) {
-        Optional<EmployeeEntity> optional = Optional.empty();
+        var optional = Optional.<EmployeeEntity>empty();
 
         try {
             log.info("Save new employee");
             if (Objects.nonNull(entity)) {
                 optional = Optional.of(mongoOperations.save(entity));
             }
-        } catch (Exception ex) {
-            log.error("Error happened during saving employee", ex);
-            throw new GeneralSaveException();
+        } catch (RuntimeException ex) {
+            log.error("An unhandled exception has been thrown", ex);
+            throw new TechnicalException();
         }
 
         return optional;
@@ -128,9 +128,10 @@ public class EmployeeMongoRepository implements EmployeeRepository {
             log.info("Delete employees");
             Query query = prepareQuery(param, true);
             DeleteResult result = mongoOperations.remove(query, EmployeeEntity.class);
-            isSucceeded = result.getDeletedCount() != 0L;
-        } catch (Exception ex) {
-            log.error("Error happened during deleting employees", ex);
+            isSucceeded = result.getDeletedCount() > 0L;
+        } catch (RuntimeException ex) {
+            log.error("An unhandled exception has been thrown", ex);
+            throw new TechnicalException();
         }
 
         return isSucceeded;

@@ -1,12 +1,12 @@
 package com.mj.employee.example.service.handler;
 
-import com.mj.core.springboot.command.CommandHandler;
-import com.mj.core.springboot.model.event.EventHeader;
-import com.mj.core.springboot.service.event.EventSender;
 import com.mj.employee.example.enumeration.EmployeeEventAction;
-import com.mj.employee.example.model.command.DeleteEmployeeCommand;
+import com.mj.employee.example.model.dto.command.DeleteEmployeeCommand;
 import com.mj.employee.example.model.event.EmployeeEvent;
 import com.mj.employee.example.repository.EmployeeRepository;
+import com.mj.microservice.core.command.CommandHandler;
+import com.mj.microservice.core.model.event.EventHeader;
+import com.mj.microservice.core.service.event.EventSender;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +25,7 @@ public class DeleteEmployeeCommandHandler implements CommandHandler<DeleteEmploy
 
     @Override
     public Boolean handle(DeleteEmployeeCommand command) {
-//        QueryParam param = ConverterUtils.convert(command, QueryParamImpl.class);
+        // QueryParam param = ConverterUtils.convert(command, QueryParamImpl.class);
         boolean isSucceeded = repository.deleteAll(command);
 
         if (isSucceeded) {

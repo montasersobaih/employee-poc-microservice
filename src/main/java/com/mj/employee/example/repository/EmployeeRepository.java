@@ -1,18 +1,17 @@
 package com.mj.employee.example.repository;
 
-import com.mj.core.springboot.model.QueryParam;
-import com.mj.core.springboot.utils.FieldExtractor;
-import com.mj.core.springboot.utils.LocalDateUtil;
-import com.mj.core.springboot.utils.MongoUtil;
 import com.mj.employee.example.model.entity.EmployeeEntity;
+import com.mj.microservice.core.model.QueryParam;
+import com.mj.microservice.core.utils.FieldExtractor;
+import com.mj.microservice.core.utils.LocalDateUtil;
+import com.mj.microservice.core.utils.MongoUtil;
+import java.util.Map;
+import java.util.Optional;
 import org.bson.Document;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-
-import java.util.Map;
-import java.util.Optional;
 
 public interface EmployeeRepository {
 

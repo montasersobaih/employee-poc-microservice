@@ -1,0 +1,29 @@
+server:
+  port: 9090
+spring:
+  data:
+    mongodb:
+      uri: mongodb://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+  cloud:
+    stream:
+      bindings:
+        employee-event-out-0: # producer binding: function name + "-out-0", only works if sent via StreamBridge
+          destination: employee.event.out.v1
+          content-type: application/json
+        topic-name-event-in-0: # consumer binding: function name + "-in-0"
+          destination: anything.event.in.v1
+          content-type: application/json
+          group: employee.event.in.group
+      kafka:
+        binder:
+          brokers: ${KAFKA_ADDRESSES}
+          auto-create-topics: true
+          min-partition-count: 1
+          replication-factor: 1
+        bindings:
+          topic-name-event-in-0: # the name must be as same as the bound one above
+            consumer:
+              start-offset: earliest
+              auto-commit-offset: false
+              enable-dlq: true # dead-letter queue support built-in
+              dlq-name: employees.dlq

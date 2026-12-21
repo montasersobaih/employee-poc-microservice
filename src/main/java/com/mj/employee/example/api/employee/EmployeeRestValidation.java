@@ -1,37 +1,44 @@
 package com.mj.employee.example.api.employee;
 
 import com.mj.employee.example.model.Name;
-import com.mj.employee.example.model.command.AddEmployeeCommand;
-import com.mj.employee.example.model.command.GetEmployeeCommand;
-import com.mj.employee.example.model.command.UpdateEmployeeCommand;
-import com.mj.employee.example.model.dto.EmployeeDTO;
-import com.mj.employee.example.model.dto.EmployeesDTO;
-import com.mj.employee.example.model.dto.NewEmployeeDTO;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-
+import com.mj.employee.example.model.dto.command.AddEmployeeCommand;
+import com.mj.employee.example.model.dto.command.GetEmployeesCommand;
+import com.mj.employee.example.model.dto.command.UpdateEmployeeCommand;
+import com.mj.employee.example.model.dto.response.AddEmployeeResponse;
+import com.mj.employee.example.model.dto.response.GetEmployeeResponse;
+import com.mj.employee.example.model.dto.response.GetEmployeesResponse;
+import com.mj.employee.example.model.dto.response.UpdateEmployeeResponse;
+import com.mj.microservice.core.model.dto.GeneralDTO;
+import java.time.LocalDate;
+import javax.servlet.ServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.time.LocalDate;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 
 @Validated
 public interface EmployeeRestValidation {
 
-    EmployeesDTO getEmployees(GetEmployeeCommand command);
+    GeneralDTO<GetEmployeesResponse> getEmployees(
+            GetEmployeesCommand command,
+            ServletRequest request);
 
-    ResponseEntity<EmployeeDTO> getEmployee(
-            String id
+    GeneralDTO<GetEmployeeResponse> getEmployee(
+            String id,
+            ServletRequest request
     );
 
-    ResponseEntity<NewEmployeeDTO> addEmployee(
+    ResponseEntity<GeneralDTO<AddEmployeeResponse>> addEmployee(
             @NotNull(message = "Employee object must be not null")
-            @Valid AddEmployeeCommand command
+            @Valid AddEmployeeCommand command,
+            ServletRequest request
     );
 
-    ResponseEntity<NewEmployeeDTO> updateEmployee(
+    ResponseEntity<GeneralDTO<UpdateEmployeeResponse>> updateEmployee(
             String id,
             @NotNull(message = "Employee object must be not null")
-            @Valid UpdateEmployeeCommand command
+            @Valid UpdateEmployeeCommand command,
+            ServletRequest request
     );
 
     ResponseEntity<Void> deleteEmployees(
@@ -43,10 +50,12 @@ public interface EmployeeRestValidation {
             String nationality,
             Double salary,
             LocalDate dateFrom,
-            LocalDate dateTo
+            LocalDate dateTo,
+            ServletRequest request
     );
 
     ResponseEntity<Void> deleteEmployee(
-            String id
+            String id,
+            ServletRequest request
     );
 }

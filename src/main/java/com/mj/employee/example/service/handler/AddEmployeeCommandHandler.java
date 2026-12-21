@@ -1,23 +1,22 @@
 package com.mj.employee.example.service.handler;
 
-import com.mj.core.springboot.command.CommandHandler;
-import com.mj.core.springboot.model.event.EventHeader;
-import com.mj.core.springboot.service.event.EventSender;
-import com.mj.core.springboot.utils.ConverterUtils;
 import com.mj.employee.example.enumeration.EmployeeEventAction;
-import com.mj.employee.example.model.command.AddEmployeeCommand;
+import com.mj.employee.example.model.dto.command.AddEmployeeCommand;
+import com.mj.employee.example.model.dto.response.AddEmployeeResponse;
 import com.mj.employee.example.model.entity.EmployeeEntity;
 import com.mj.employee.example.model.event.EmployeeEvent;
-import com.mj.employee.example.model.response.NewEmployeeResponse;
 import com.mj.employee.example.repository.EmployeeRepository;
+import com.mj.microservice.core.command.CommandHandler;
+import com.mj.microservice.core.model.event.EventHeader;
+import com.mj.microservice.core.service.event.EventSender;
+import com.mj.microservice.core.utils.ConverterUtils;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 @Component
-public class AddEmployeeCommandHandler implements CommandHandler<AddEmployeeCommand, NewEmployeeResponse> {
+public class AddEmployeeCommandHandler implements CommandHandler<AddEmployeeCommand, AddEmployeeResponse> {
 
     private final EmployeeRepository repository;
 
@@ -30,7 +29,7 @@ public class AddEmployeeCommandHandler implements CommandHandler<AddEmployeeComm
     }
 
     @Override
-    public NewEmployeeResponse handle(AddEmployeeCommand command) {
+    public AddEmployeeResponse handle(AddEmployeeCommand command) {
         EmployeeEntity entity = ConverterUtils.convert(command, EmployeeEntity.class);
         entity.setCreatedBy(getClass().getSimpleName());
         entity.setCreationDate(LocalDateTime.now());
@@ -42,6 +41,6 @@ public class AddEmployeeCommandHandler implements CommandHandler<AddEmployeeComm
             event.send(new EmployeeEvent(header, opSave.get()));
         }
 
-        return opSave.map(EmployeeEntity::getId).map(NewEmployeeResponse::new).orElse(null);
+        return opSave.map(EmployeeEntity::getId).map(AddEmployeeResponse::new).orElse(null);
     }
 }

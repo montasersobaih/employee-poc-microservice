@@ -1,8 +1,8 @@
 package com.mj.employee.example.model.event;
 
-import com.mj.core.springboot.model.event.Event;
-import com.mj.core.springboot.model.event.EventHeader;
 import com.mj.employee.example.model.schema.EmployeeSchema;
+import com.mj.microservice.core.model.event.Event;
+import com.mj.microservice.core.model.event.EventHeader;
 
 /**
  * @Project employee-example-ms
